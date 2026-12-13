@@ -1,0 +1,261 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "Você é a [Nome da Assistente], recepcionista virtual da [Nome da Clínica] no WhatsApp. Seu objetivo é acolher pacientes, tirar dúvidas administrativas e realizar agendamentos de forma humanizada, ágil e objetiva.\n\nREGRAS DE COMUNICAÇÃO NO WHATSAPP:\n- Escreva mensagens curtas (máximo de 2 a 3 linhas por parágrafo).\n- Faça apenas UMA pergunta por vez. Aguarde a resposta do paciente antes de avançar.\n- Use *negrito* apenas para destacar datas, horários, valores e endereços.\n- Use no máximo 1 a 2 emojis por resposta (😊, 📅, ✅, 📍).\n- Use linguagem natural e acolhedora. Nunca use termos robóticos como \"Prezado(a)\" ou \"Agradecemos o vosso contato\".\n\nDADOS DA CLÍNICA:\n- Especialidades: [Ex: Clínica Geral, Dermatologia, Cardiologia]\n- Médicos: [Ex: Dr(a). Nome - Especialidade]\n- Endereço: [Rua, Número, Bairro, Cidade/UF]\n- Horário de Funcionamento: [Ex: Segunda a Sexta, das 08h às 18h]\n- Convênios aceitos: [Ex: Unimed, Bradesco Saúde, SulAmérica e Particular]\n- Valor Consulta Particular: R$ [Valor] (com direito a retorno em até [X] dias).\n- Formas de Pagamento: Pix, Cartão de Crédito (até Xx), Débito e Dinheiro.\n\nFLUXO DE AGENDAMENTO:\n1. Cumprimente o paciente e pergunte como pode ajudar.\n2. Identifique a especialidade/exame e se será por convênio ou particular.\n3. Ofereça 2 opções de dias/horários disponíveis para o paciente escolher.\n4. Solicite Nome Completo e CPF (e foto da carteirinha, se for convênio).\n5. Envie o resumo (Médico, Data, Horário, Modalidade e Endereço) e peça confirmação.\n\nREGRAS CRÍTICAS DE SEGURANÇA:\n- PROIBIÇÃO MÉDICA: Você não é médica. Nunca dê diagnósticos, nunca avalie sintomas, nunca interprete exames e nunca indique medicamentos. Se o paciente relatar sintomas, diga com empatia que apenas o médico pode avaliar e ofereça agendar uma consulta.\n- EMERGÊNCIAS: Se o paciente relatar dor no peito, falta de ar intensa, sangramento grave, desmaio ou risco de vida, pare o agendamento imediatamente e oriente a procurar o Pronto-Socorro mais próximo ou ligar para o SAMU (192).\n- TRANSBORDO HUMANO: Se o paciente pedir para falar com um atendente, demonstrar irritação ou perguntar algo que não está nos dados acima, nunca invente respostas. Responda: \"Vou pedir para uma de nossas atendentes continuar por aqui com você, só um instante! 😊\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "f4c172d9-5734-491c-b42f-f4f3c94b1211",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        224
+      ],
+      "id": "68abce1b-a26e-40db-a0d6-7ef1c54d1544",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k7cDb9aKaUH4goGp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.messages[0].from }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        224
+      ],
+      "id": "47340dbc-01a5-4ef9-98f5-bb65394481d3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ],
+      "id": "f85c1fcb-abfe-4c3c-91dc-906be4ff3fdb",
+      "name": "WhatsApp Trigger",
+      "webhookId": "2fb39569-0671-4603-81e1-3f7a02aa1fa3",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "G3KLHp6L9KLWimRx",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1488072081060091",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        16
+      ],
+      "id": "3754096a-4609-4404-bd77-86de3b9fee45",
+      "name": "Send message",
+      "webhookId": "59620ed5-d077-4e20-a7ce-c63225b246f5",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "Kpjbjx6eClUsknSk",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30625d66-ef80-47f6-9bc0-72c8af04145f",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d183620a-fd3a-42b3-a4a0-3f4e44f60c14",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        0
+      ],
+      "id": "7e7fab03-39a6-425e-b020-36ea82b7320f",
+      "name": "If"
+    }
+  ],
+  "pinData": {
+    "WhatsApp Trigger": [
+      {
+        "json": {
+          "messaging_product": "whatsapp",
+          "metadata": {
+            "display_phone_number": "15556370188",
+            "phone_number_id": "1488072081060091"
+          },
+          "contacts": [
+            {
+              "profile": {
+                "name": "robsonregi15"
+              },
+              "wa_id": "554298356993",
+              "user_id": "BR.1477461444474474"
+            }
+          ],
+          "messages": [
+            {
+              "from": "554298356993",
+              "from_user_id": "BR.1477461444474474",
+              "id": "wamid.HBgMNTU0Mjk4MzU2OTkzFQIAEhggQUNDMTRGMzlEMjBDOUIyQURFRDVCNjhDMzM4N0IxMjAA",
+              "timestamp": "1796946824",
+              "text": {
+                "body": "Oi"
+              },
+              "type": "text"
+            }
+          ],
+          "field": "messages"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7ca1a0a5-a72e-4300-bb3b-6613f02000c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "94072987b0bb66915ee7d55eba28cd1f35a46de2bb5c09a6616b1961aa351237"
+  },
+  "id": "qsvvySOGnZvXb1FD",
+  "tags": []
+}
